@@ -1,0 +1,171 @@
+name: Pruebas y publicación
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag existente para generar y adjuntar el ZIP (vX.Y.Z)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    name: Validar extensión
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      tag: ${{ steps.metadata.outputs.tag }}
+      commit: ${{ steps.metadata.outputs.commit }}
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event_name == 'release' && github.event.release.tag_name || github.ref_type == 'tag' && github.ref_name || '' }}
+    steps:
+      - name: Validar formato del tag
+        shell: bash
+        run: |
+          if [[ -n "$RELEASE_TAG" && ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::El tag debe tener el formato vX.Y.Z."
+            exit 1
+          fi
+
+      - name: Obtener código fuente
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencia de pruebas
+        run: python3 -m pip install --disable-pip-version-check --no-cache-dir lxml==6.1.1
+
+      - name: Comprobar metadatos
+        id: metadata
+        shell: bash
+        run: |
+          version="$(node -p "require('./manifest.json').version")"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Versión de manifest.json inválida."
+            exit 1
+          fi
+          if [[ -n "$RELEASE_TAG" && "$RELEASE_TAG" != "v$version" ]]; then
+            echo "::error::El tag $RELEASE_TAG no coincide con manifest.json ($version)."
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "tag=$RELEASE_TAG"
+            echo "commit=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Verificar sintaxis JavaScript
+        run: git ls-files -z -- '*.js' | xargs -0 -r -n 1 node --check
+
+      - name: Ejecutar pruebas automatizadas
+        run: |
+          node tests/test-model.js
+          node tests/test-background.js
+          node tests/test-content.js
+          python3 tests/test-static.py
+
+  publish:
+    name: Generar ZIP y publicar en Releases
+    needs: verify
+    if: ${{ needs.verify.outputs.tag != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ needs.verify.outputs.tag }}
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
+      VERSION: ${{ needs.verify.outputs.version }}
+      VERIFIED_COMMIT: ${{ needs.verify.outputs.commit }}
+    steps:
+      - name: Obtener exactamente el commit validado
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Comprobar que el tag sigue apuntando al commit validado
+        shell: bash
+        run: |
+          refs="$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          target="$(printf '%s\n' "$refs" | awk -v ref="refs/tags/$TAG" '$2 == ref {direct=$1} $2 == ref "^{}" {peeled=$1} END {print (peeled ? peeled : direct)}')"
+          if [[ "$target" != "$VERIFIED_COMMIT" || "$(git rev-parse HEAD)" != "$VERIFIED_COMMIT" ]]; then
+            echo "::error::El tag ha cambiado o no coincide con el commit validado."
+            exit 1
+          fi
+
+      - name: Crear ZIP instalable
+        id: package
+        shell: bash
+        run: |
+          name="lector-facturas-$VERSION"
+          zip="$RUNNER_TEMP/$name.zip"
+          git archive --format=zip -9 --prefix="$name/" --output="$zip" HEAD -- . ':(exclude).github'
+          python3 - "$zip" "$name" "$VERSION" <<'PY'
+          import json
+          import sys
+          import zipfile
+
+          path, name, version = sys.argv[1:]
+          with zipfile.ZipFile(path) as archive:
+              assert archive.testzip() is None, "ZIP dañado"
+              names = archive.namelist()
+              assert all(p.startswith(name + "/") for p in names)
+              assert not any(p.startswith(name + "/.github/") for p in names)
+              manifest = json.loads(archive.read(name + "/manifest.json"))
+              assert manifest["version"] == version
+              for required in ("viewer.html", "Invoice.js", "xmlparser.js", "background.js", "content.js", "vendor/qrcode.js"):
+                  assert name + "/" + required in names, required
+              assert any(p.startswith(name + "/vendor/jquery-") and p.endswith(".min.js") for p in names), "Falta jQuery local"
+              print(f"ZIP validado: {len(names)} entradas")
+          PY
+          sha256sum "$zip"
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+
+      - name: Adjuntar ZIP sin sobrescribir archivos existentes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: ${{ steps.package.outputs.zip }}
+        shell: bash
+        run: |
+          asset="$(basename "$ZIP")"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets > "$RUNNER_TEMP/release.json"; then
+            if jq -e --arg asset "$asset" 'any(.assets[]; .name == $asset)' "$RUNNER_TEMP/release.json" > /dev/null; then
+              echo "::notice::El ZIP ya existe en $TAG. No se sobrescribirá."
+              exit 0
+            fi
+            gh release upload "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes
+          fi
