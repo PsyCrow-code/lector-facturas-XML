@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:Comprobante xmlns:x="http://www.sat.gob.mx/cfd/4" xmlns:t="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="A" Folio="123" Fecha="2026-12-30T12:00:00" Sello="ABCDEF12345678" NoCertificado="00000000000000000001" SubTotal="100.005" Descuento="0.00" Moneda="USD" TipoCambio="20.00" Total="116.005" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" FormaPago="03" LugarExpedicion="38980">
+ <x:InformacionGlobal Periodicidad="01" Meses="12" Año="2026"/>
+ <x:CfdiRelacionados TipoRelacion="04"><x:CfdiRelacionado UUID="11111111-1111-1111-1111-111111111111"/></x:CfdiRelacionados>
+ <x:CfdiRelacionados TipoRelacion="07"><x:CfdiRelacionado UUID="22222222-2222-2222-2222-222222222222"/></x:CfdiRelacionados>
+ <x:Emisor Rfc="AAA010101AAA" Nombre="Empresa de prueba" RegimenFiscal="601"/>
+ <x:Receptor Rfc="XAXX010101000" Nombre="Cliente de prueba" DomicilioFiscalReceptor="38980" RegimenFiscalReceptor="616" UsoCFDI="S01"/>
+ <x:Conceptos><x:Concepto ClaveProdServ="01010101" ClaveUnidad="H87" NoIdentificacion="P-01" Cantidad="1" Descripcion="Pieza &lt;b&gt;texto literal&lt;/b&gt;" ValorUnitario="100.005" Importe="100.005" ObjetoImp="02"><x:Impuestos><x:Traslados><x:Traslado Base="100.005" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="16.00"/></x:Traslados></x:Impuestos><x:InformacionAduanera NumeroPedimento="123456789012345"/></x:Concepto></x:Conceptos>
+ <x:Impuestos TotalImpuestosTrasladados="16.00"><x:Traslados><x:Traslado Base="100.005" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="16.00"/></x:Traslados></x:Impuestos>
+ <x:Complemento><t:TimbreFiscalDigital Version="1.1" UUID="12345678-abcd-4321-9876-123456789abc" FechaTimbrado="2026-12-30T12:00:01" RfcProvCertif="AAA010101AAA" Leyenda="Leyenda de prueba" SelloCFD="ABCDEF12345678" NoCertificadoSAT="00000000000000000002" SelloSAT="SELLODEPRUEBA"/></x:Complemento>
+</x:Comprobante>

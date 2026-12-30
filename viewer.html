@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visor ASCI de facturas XML</title>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand"><img src="icon48.png" alt="" width="36" height="36"><div><strong>Visor ASCI</strong><small>Facturas XML · 5.0.1</small></div></div>
+  <div class="actions"><button id="open" type="button" class="primary">Abrir XML</button><button id="print" type="button" disabled>Imprimir</button><input id="file" type="file" accept=".xml,text/xml,application/xml" hidden></div>
+</header>
+<main>
+  <section id="empty" class="empty">
+    <img src="icon128.png" alt="" width="76" height="76">
+    <h1>Visualizar factura electrónica</h1>
+    <p>Arrastra un archivo CFDI XML a esta ventana o selecciónalo desde tu equipo.</p>
+    <button id="choose" class="primary" type="button">Seleccionar archivo XML</button>
+    <p class="muted">CFDI 3.2, 3.3 y 4.0 · Procesamiento local</p>
+  </section>
+  <div id="error" role="alert" hidden></div>
+  <section id="controls" class="controls" hidden>
+    <span id="filename"></span>
+    <label id="fx-label" hidden><input type="checkbox" id="fx"> Mostrar importes del comprobante en MXN</label>
+  </section>
+  <article id="invoice" aria-label="Representación del CFDI" hidden></article>
+</main>
+<script src="vendor/jquery-4.1.0.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="catalogos.js"></script>
+<script src="Invoice.js"></script>
+<script src="xmlparser.js"></script>
+</body>
+</html>

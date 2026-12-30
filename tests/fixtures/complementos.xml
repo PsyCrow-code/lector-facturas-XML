@@ -1,0 +1,8 @@
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:n="http://www.sat.gob.mx/nomina12" xmlns:c="http://www.sat.gob.mx/ComercioExterior20" xmlns:cp="http://www.sat.gob.mx/CartaPorte31" Version="4.0" Total="1000" SubTotal="1000" Moneda="MXN" TipoDeComprobante="N">
+ <cfdi:Emisor Rfc="AAA010101AAA"/><cfdi:Receptor Rfc="XAXX010101000"/>
+ <cfdi:Complemento>
+  <n:Nomina Version="1.2" TipoNomina="O" TotalPercepciones="1000"><n:Emisor RegistroPatronal="123"/><n:Receptor NumEmpleado="001" CURP="PRUE000000HXX00000"/><n:Percepciones TotalSueldos="1000"><n:Percepcion TipoPercepcion="001" Clave="001" Concepto="Sueldo" ImporteGravado="1000" ImporteExento="0"/><n:Percepcion TipoPercepcion="002" Clave="002" Concepto="Otro" ImporteGravado="0" ImporteExento="0"/></n:Percepciones></n:Nomina>
+  <c:ComercioExterior Version="2.0" TipoCambioUSD="20" TotalUSD="50"><c:Emisor><c:Domicilio Calle="Prueba"/></c:Emisor><c:Mercancias><c:Mercancia NoIdentificacion="A" FraccionArancelaria="0123456789" ValorDolares="50"/></c:Mercancias></c:ComercioExterior>
+  <cp:CartaPorte Version="3.1" IdCCP="TEST"><cp:Mercancias NumTotalMercancias="1"/></cp:CartaPorte>
+ </cfdi:Complemento>
+</cfdi:Comprobante>

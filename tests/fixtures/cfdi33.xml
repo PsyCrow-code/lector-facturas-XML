@@ -1,0 +1,4 @@
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/3" xmlns:p="http://www.sat.gob.mx/Pagos" Version="3.3" Total="0" Moneda="XXX" TipoDeComprobante="P">
+ <cfdi:Emisor Rfc="AAA010101AAA"/><cfdi:Receptor Rfc="XAXX010101000"/>
+ <cfdi:Complemento><p:Pagos Version="1.0"><p:Pago FechaPago="2019-01-01T00:00:00" Monto="50"><p:DoctoRelacionado IdDocumento="A" MonedaDR="MXN" ImpPagado="50"/><p:Impuestos TotalImpuestosTrasladados="8" TotalImpuestosRetenidos="1"><p:Retenciones><p:Retencion Impuesto="001" Importe="1"/></p:Retenciones><p:Traslados><p:Traslado Impuesto="002" TipoFactor="Tasa" Importe="8"/></p:Traslados></p:Impuestos></p:Pago></p:Pagos></cfdi:Complemento>
+</cfdi:Comprobante>

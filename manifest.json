@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Visor ASCI de facturas XML",
+  "short_name": "Leer XMLFacs",
+  "description": "Visualiza CFDI y complementos a partir de archivos XML, localmente.",
+  "version": "5.0.1",
+  "minimum_chrome_version": "112",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "Abrir visor ASCI",
+    "default_icon": "icon48.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*.xml*",
+        "https://*/*.xmL*",
+        "https://*/*.xMl*",
+        "https://*/*.xML*",
+        "https://*/*.Xml*",
+        "https://*/*.XmL*",
+        "https://*/*.XMl*",
+        "https://*/*.XML*",
+        "file:///*.xml*",
+        "file:///*.xmL*",
+        "file:///*.xMl*",
+        "file:///*.xML*",
+        "file:///*.Xml*",
+        "file:///*.XmL*",
+        "file:///*.XMl*",
+        "file:///*.XML*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+  }
+}

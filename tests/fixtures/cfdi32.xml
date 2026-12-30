@@ -1,0 +1,6 @@
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/3" xmlns:t="http://www.sat.gob.mx/TimbreFiscalDigital" version="3.2" fecha="2016-01-01T00:00:00" tipoDeComprobante="ingreso" subTotal="100.00" total="100.00" moneda="MXN" sello="AAABBBCCC">
+ <cfdi:Emisor rfc="AAA010101AAA" nombre="Emisor 3.2"><cfdi:DomicilioFiscal calle="Calle prueba"/><cfdi:RegimenFiscal Regimen="General"/></cfdi:Emisor>
+ <cfdi:Receptor rfc="XAXX010101000" nombre="Cliente"/>
+ <cfdi:Conceptos><cfdi:Concepto cantidad="1" unidad="PIEZA" descripcion="Concepto" valorUnitario="100.00" importe="100.00"/></cfdi:Conceptos>
+ <cfdi:Complemento><t:TimbreFiscalDigital version="1.0" UUID="12345678-abcd-4321-9876-123456789abc" FechaTimbrado="2016-01-01T00:00:01" selloCFD="AAABBBCCC" noCertificadoSAT="00000000000000000002" selloSAT="SATSELLO"/></cfdi:Complemento>
+</cfdi:Comprobante>
